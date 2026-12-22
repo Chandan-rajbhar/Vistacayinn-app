@@ -406,18 +406,9 @@ export default function PropertyDetails() {
       {/* Sticky Bottom Booking Bar */}
       <div className="sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-black/5 rounded-t-2xl px-4 pt-3 pb-3.5 flex items-center justify-between gap-3 shadow-[0_-8px_24px_rgba(0,0,0,0.08)]">
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 mb-0.5">
-            <span className="text-xl font-bold tracking-tight text-vc-primary leading-none">
-              {formatCurrency(pricing?.total)}
-            </span>
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-vc-orange bg-vc-orange/10 px-2 py-0.5 rounded-full">
-              {pricing?.nights} {pricing?.nights === 1 ? 'night' : 'nights'}
-            </span>
-          </div>
-          <p className="flex items-center gap-1 text-[11px] text-vc-secondary">
-            <Check className="w-3 h-3 text-vc-success shrink-0" />
-            <span>Total incl. taxes &amp; fees</span>
-          </p>
+          <span className="text-xl font-bold tracking-tight text-vc-primary leading-none">
+            {formatCurrency(pricing?.total)}
+          </span>
         </div>
         <Button
           size="md"

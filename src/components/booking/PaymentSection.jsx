@@ -1,11 +1,8 @@
 import React from 'react';
-import { CreditCard, ShieldCheck, Info } from 'lucide-react';
-import { isLiveBackendConfigured } from '../../services/api';
+import { CreditCard, ShieldCheck } from 'lucide-react';
 import { formatCurrency } from '../../utils/priceCalculator';
 
 export default function PaymentSection({ total, paymentMethod, onChangeMethod }) {
-  const isLive = isLiveBackendConfigured();
-
   return (
     <div className="bg-white rounded-2xl border border-black/5 p-3.5 space-y-2.5 shadow-card">
       <div className="flex items-center justify-between">
@@ -14,16 +11,6 @@ export default function PaymentSection({ total, paymentMethod, onChangeMethod })
           <ShieldCheck className="w-3 h-3" /> Encrypted
         </span>
       </div>
-
-      {!isLive && (
-        <div className="flex items-start gap-2 bg-vc-canvas border border-black/10 rounded-xl p-2.5 text-[11px] leading-snug text-vc-secondary">
-          <Info className="w-3.5 h-3.5 text-vc-orange shrink-0 mt-0.5" />
-          <span>
-            Development preview mode: live payment gateway credentials are not connected. Submitting
-            creates a local reservation preview without charging any card.
-          </span>
-        </div>
-      )}
 
       <div className="space-y-2">
         <label className="flex items-center justify-between p-2.5 rounded-xl border border-vc-orange bg-vc-orange/5 cursor-pointer">
