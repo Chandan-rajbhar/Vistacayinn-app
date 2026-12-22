@@ -1,7 +1,12 @@
 import React, { useState, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-export default function PropertyGallery({ images = [], title = 'Property', heightClass = 'h-64' }) {
+export default function PropertyGallery({
+  images = [],
+  title = 'Property',
+  heightClass = 'h-64',
+  dotsBottomClass = 'bottom-3',
+}) {
   const [activeIndex, setActiveIndex] = useState(0);
   const touchStartX = useRef(null);
 
@@ -55,7 +60,9 @@ export default function PropertyGallery({ images = [], title = 'Property', heigh
             <ChevronRight className="w-4 h-4" />
           </button>
 
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+          <div
+            className={`absolute ${dotsBottomClass} left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2 py-1 rounded-full bg-black/35 backdrop-blur-sm`}
+          >
             {images.map((_, idx) => (
               <button
                 key={idx}

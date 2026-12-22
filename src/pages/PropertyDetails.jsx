@@ -1,7 +1,6 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  Heart,
   Share2,
   MapPin,
   BedDouble,
@@ -18,6 +17,7 @@ import {
   ArrowRight,
   ExternalLink,
   Info,
+  ChevronLeft,
 } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
 import PropertyGallery from '../components/properties/PropertyGallery';
@@ -26,7 +26,6 @@ import { DetailSkeleton } from '../components/common/Skeleton';
 import EmptyState from '../components/common/EmptyState';
 import Button from '../components/common/Button';
 import { fetchPropertyById } from '../services/propertyService';
-import { FavoritesContext } from '../context/FavoritesContext';
 import { useBooking } from '../hooks/useBooking';
 import { calculateStayPricing, formatCurrency } from '../utils/priceCalculator';
 import { AMENITIES } from '../data/amenities';
@@ -34,7 +33,6 @@ import { AMENITIES } from '../data/amenities';
 export default function PropertyDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isFavorite, toggleFavorite } = useContext(FavoritesContext);
   const { draft, updateDraft } = useBooking();
 
   const [property, setProperty] = useState(null);
@@ -67,7 +65,7 @@ export default function PropertyDetails() {
 
   if (loading) {
     return (
-      <MainLayout showBack hideBottomNav>
+      <MainLayout hideBottomNav>
         <DetailSkeleton />
       </MainLayout>
     );
@@ -88,7 +86,6 @@ export default function PropertyDetails() {
     );
   }
 
-  const fav = isFavorite(property.id);
   const pricing = calculateStayPricing(property, checkIn, checkOut);
 
   const handleBookNow = () => {
@@ -140,12 +137,25 @@ export default function PropertyDetails() {
   const isLongDesc = (property.description || '').length > 180;
 
   return (
-    <MainLayout showBack hideBottomNav>
+    <MainLayout hideBottomNav>
       <div className="pb-4">
         {/* Hero Gallery */}
         <div className="relative">
-          <PropertyGallery images={property.images} title={property.unit} heightClass="h-52" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 to-transparent" />
+          <PropertyGallery
+            images={property.images}
+            title={property.unit}
+            heightClass="h-56"
+            dotsBottomClass="bottom-3"
+          />
+
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            aria-label="Go back"
+            className="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center shadow-sm active:scale-95 transition text-vc-primary"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
 
           <div className="absolute top-3 right-3 flex items-center gap-2">
             <button
@@ -156,25 +166,11 @@ export default function PropertyDetails() {
             >
               {copied ? <Check className="w-4 h-4 text-vc-success" /> : <Share2 className="w-4 h-4" />}
             </button>
-            <button
-              type="button"
-              onClick={() => toggleFavorite(property.id)}
-              aria-label={fav ? 'Remove from favorites' : 'Save to favorites'}
-              className="w-9 h-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center shadow-sm active:scale-95 transition"
-            >
-              <Heart
-                className={`w-4 h-4 ${fav ? 'fill-vc-orange text-vc-orange' : 'text-vc-primary'}`}
-              />
-            </button>
           </div>
-
-          <span className="absolute bottom-6 left-3.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-medium tracking-wide">
-            Unit {property.unit}
-          </span>
         </div>
 
-        {/* Rounded App Sheet Body */}
-        <div className="relative z-10 -mt-4 rounded-t-3xl bg-vc-canvas px-4 pt-4 space-y-3">
+        {/* App Content Body */}
+        <div className="relative z-10 bg-vc-canvas px-4 pt-3 space-y-3">
           {/* Title & Quick Specs */}
           <div className="bg-white rounded-2xl border border-black/5 p-3.5 shadow-card space-y-3">
             <div className="space-y-1">
