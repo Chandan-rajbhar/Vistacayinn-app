@@ -4,13 +4,14 @@ import MainLayout from '../layouts/MainLayout';
 import HeroSection from '../components/home/HeroSection';
 import PropertySearch from '../components/home/PropertySearch';
 import FeaturedProperties from '../components/home/FeaturedProperties';
+import { SkeletonHero, SkeletonSearchForm } from '../components/common/Skeleton';
 import { useProperties } from '../hooks/useProperties';
 import { BRAND } from '../data/properties';
 import { validateEmail } from '../utils/validators';
 import Button from '../components/common/Button';
 
 export default function Home() {
-  const { properties, loading } = useProperties({ sortBy: 'popularity' });
+  const { properties, loading, error, refetch } = useProperties({ sortBy: 'popularity' });
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterError, setNewsletterError] = useState('');
   const [subscribed, setSubscribed] = useState(false);
@@ -25,10 +26,24 @@ export default function Home() {
   };
 
   return (
-    <MainLayout>
-      <HeroSection />
-      <PropertySearch />
-      <FeaturedProperties properties={properties} loading={loading} />
+    <MainLayout headerLoading={loading && properties.length === 0}>
+      {loading && properties.length === 0 ? (
+        <>
+          <SkeletonHero />
+          <SkeletonSearchForm />
+        </>
+      ) : (
+        <>
+          <HeroSection />
+          <PropertySearch />
+        </>
+      )}
+      <FeaturedProperties
+        properties={properties}
+        loading={loading}
+        error={error}
+        onRetry={refetch}
+      />
 
       {/* Mobile-style Concierge & Newsletter Card */}
       <section className="px-4 pb-5">

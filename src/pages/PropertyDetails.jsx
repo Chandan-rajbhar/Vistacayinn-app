@@ -22,10 +22,10 @@ import {
 import MainLayout from '../layouts/MainLayout';
 import PropertyGallery from '../components/properties/PropertyGallery';
 import Amenities from '../components/properties/Amenities';
-import { DetailSkeleton } from '../components/common/Skeleton';
+import { SkeletonPropertyDetails } from '../components/common/Skeleton';
 import EmptyState from '../components/common/EmptyState';
 import Button from '../components/common/Button';
-import { fetchPropertyById } from '../services/propertyService';
+import { fetchPropertyById, getCachedPropertyById } from '../services/propertyService';
 import { useBooking } from '../hooks/useBooking';
 import { calculateStayPricing, formatCurrency } from '../utils/priceCalculator';
 import { AMENITIES } from '../data/amenities';
@@ -35,38 +35,75 @@ export default function PropertyDetails() {
   const navigate = useNavigate();
   const { draft, updateDraft } = useBooking();
 
-  const [property, setProperty] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [checkIn, setCheckIn] = useState('');
-  const [checkOut, setCheckOut] = useState('');
+  const cached = getCachedPropertyById(id);
+  const [property, setProperty] = useState(() => cached);
+  const [loading, setLoading] = useState(() => !cached);
+  const [error, setError] = useState('');
+  const [checkIn, setCheckIn] = useState(() =>
+    cached ? (draft.propertyId === cached.id && draft.checkIn ? draft.checkIn : cached.sampleCheckIn) : ''
+  );
+  const [checkOut, setCheckOut] = useState(() =>
+    cached ? (draft.propertyId === cached.id && draft.checkOut ? draft.checkOut : cached.sampleCheckOut) : ''
+  );
   const [showAllAmenities, setShowAllAmenities] = useState(false);
   const [expandDesc, setExpandDesc] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    fetchPropertyById(id).then((data) => {
-      if (!active) return;
-      setProperty(data);
-      if (data) {
-        setCheckIn(draft.propertyId === data.id && draft.checkIn ? draft.checkIn : data.sampleCheckIn);
-        setCheckOut(
-          draft.propertyId === data.id && draft.checkOut ? draft.checkOut : data.sampleCheckOut
-        );
+  const loadProperty = React.useCallback(
+    (force = false) => {
+      const existing = !force ? getCachedPropertyById(id) : null;
+      if (existing) {
+        setProperty(existing);
+        setCheckIn(draft.propertyId === existing.id && draft.checkIn ? draft.checkIn : existing.sampleCheckIn);
+        setCheckOut(draft.propertyId === existing.id && draft.checkOut ? draft.checkOut : existing.sampleCheckOut);
+        setLoading(false);
+        setError('');
+        return Promise.resolve();
       }
-      setLoading(false);
-    });
-    return () => {
-      active = false;
-    };
-  }, [id, draft.propertyId, draft.checkIn, draft.checkOut]);
+      setLoading(true);
+      setError('');
+      return fetchPropertyById(id)
+        .then((data) => {
+          setProperty(data);
+          if (data) {
+            setCheckIn(draft.propertyId === data.id && draft.checkIn ? draft.checkIn : data.sampleCheckIn);
+            setCheckOut(draft.propertyId === data.id && draft.checkOut ? draft.checkOut : data.sampleCheckOut);
+          }
+        })
+        .catch((err) => {
+          setError(err.message || 'Could not load property details.');
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    },
+    [id, draft.propertyId, draft.checkIn, draft.checkOut]
+  );
+
+  useEffect(() => {
+    loadProperty();
+  }, [loadProperty]);
 
   if (loading) {
     return (
       <MainLayout hideBottomNav>
-        <DetailSkeleton />
+        <SkeletonPropertyDetails />
+      </MainLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <MainLayout headerTitle="Property Details" showBack>
+        <div className="p-4">
+          <EmptyState
+            title="Could not load property"
+            description={error}
+            actionLabel="Try again"
+            onAction={() => loadProperty(true)}
+          />
+        </div>
       </MainLayout>
     );
   }

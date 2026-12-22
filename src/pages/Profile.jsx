@@ -14,14 +14,23 @@ import {
 } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
 import Button from '../components/common/Button';
+import { SkeletonProfile } from '../components/common/Skeleton';
 import { useAuth } from '../hooks/useAuth';
 
 export default function Profile() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, loading, logout } = useAuth();
 
   const [infoModal, setInfoModal] = useState(location.state?.section || null);
+
+  if (loading && !user) {
+    return (
+      <MainLayout headerTitle="Profile" headerLoading>
+        <SkeletonProfile />
+      </MainLayout>
+    );
+  }
 
   const menuLinks = [
     { to: '/bookings', label: 'My Bookings', icon: CalendarCheck },

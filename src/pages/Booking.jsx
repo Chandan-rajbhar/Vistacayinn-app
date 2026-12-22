@@ -8,8 +8,9 @@ import BookingSummary from '../components/booking/BookingSummary';
 import PaymentSection from '../components/booking/PaymentSection';
 import AvailabilityCalendar from '../components/properties/AvailabilityCalendar';
 import Button from '../components/common/Button';
-import Loader from '../components/common/Loader';
-import { fetchPropertyById } from '../services/propertyService';
+import EmptyState from '../components/common/EmptyState';
+import { SkeletonBookingFlow } from '../components/common/Skeleton';
+import { fetchPropertyById, getCachedPropertyById } from '../services/propertyService';
 import { processPayment } from '../services/paymentService';
 import { useBooking } from '../hooks/useBooking';
 import { useAuth } from '../hooks/useAuth';
@@ -21,12 +22,14 @@ export default function Booking() {
   const { user } = useAuth();
   const { draft, updateDraft, submitBooking, clearDraft } = useBooking();
 
-  const [property, setProperty] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const cachedProperty = getCachedPropertyById(id);
+  const [property, setProperty] = useState(() => cachedProperty);
+  const [loading, setLoading] = useState(() => !cachedProperty);
+  const [loadError, setLoadError] = useState('');
   const [step, setStep] = useState(1);
 
-  const [checkIn, setCheckIn] = useState(draft.checkIn || '');
-  const [checkOut, setCheckOut] = useState(draft.checkOut || '');
+  const [checkIn, setCheckIn] = useState(draft.checkIn || cachedProperty?.sampleCheckIn || '');
+  const [checkOut, setCheckOut] = useState(draft.checkOut || cachedProperty?.sampleCheckOut || '');
   const [guests, setGuests] = useState(draft.guests || 2);
   const [guestDetails, setGuestDetails] = useState({
     fullName: draft.guestDetails?.fullName || user?.fullName || '',
@@ -49,21 +52,60 @@ export default function Booking() {
     topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [step]);
 
-  useEffect(() => {
-    fetchPropertyById(id).then((data) => {
-      setProperty(data);
-      if (data) {
-        if (!checkIn) setCheckIn(data.sampleCheckIn);
-        if (!checkOut) setCheckOut(data.sampleCheckOut);
+  const loadBookingProperty = React.useCallback(
+    (force = false) => {
+      const existing = !force ? getCachedPropertyById(id) : null;
+      if (existing) {
+        setProperty(existing);
+        if (!checkIn) setCheckIn(existing.sampleCheckIn);
+        if (!checkOut) setCheckOut(existing.sampleCheckOut);
+        setLoading(false);
+        setLoadError('');
+        return;
       }
-      setLoading(false);
-    });
-  }, [id]);
+      setLoading(true);
+      setLoadError('');
+      fetchPropertyById(id)
+        .then((data) => {
+          setProperty(data);
+          if (data) {
+            if (!checkIn) setCheckIn(data.sampleCheckIn);
+            if (!checkOut) setCheckOut(data.sampleCheckOut);
+          }
+        })
+        .catch((err) => {
+          setLoadError(err.message || 'Unable to load booking details.');
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    },
+    [id]
+  );
+
+  useEffect(() => {
+    loadBookingProperty();
+  }, [loadBookingProperty]);
 
   if (loading) {
     return (
       <MainLayout hideBottomNav>
-        <Loader label="Loading booking details..." />
+        <SkeletonBookingFlow />
+      </MainLayout>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <MainLayout headerTitle="Booking" showBack hideBottomNav>
+        <div className="p-4">
+          <EmptyState
+            title="Could not load booking"
+            description={loadError}
+            actionLabel="Try again"
+            onAction={() => loadBookingProperty(true)}
+          />
+        </div>
       </MainLayout>
     );
   }

@@ -2,13 +2,37 @@ import { PROPERTIES } from '../data/properties';
 import { apiRequest, isLiveBackendConfigured } from './api';
 import { hasBlockedOverlap } from '../utils/dateHelpers';
 
+const listCache = new Map();
+const detailCache = new Map();
+
+function getFilterKey(filters = {}) {
+  const entries = Object.entries(filters)
+    .filter(([, v]) => v !== undefined && v !== null && v !== '')
+    .sort(([a], [b]) => a.localeCompare(b));
+  return JSON.stringify(entries);
+}
+
+export function getCachedProperties(filters = {}) {
+  return listCache.get(getFilterKey(filters)) || null;
+}
+
+export function getCachedPropertyById(id) {
+  return detailCache.get(String(id)) || null;
+}
+
 export async function fetchProperties(filters = {}) {
+  const key = getFilterKey(filters);
   if (isLiveBackendConfigured()) {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([k, v]) => {
       if (v !== undefined && v !== null && v !== '') params.set(k, String(v));
     });
-    return apiRequest(`/properties?${params.toString()}`);
+    const data = await apiRequest(`/properties?${params.toString()}`);
+    listCache.set(key, data);
+    data.forEach((p) => {
+      if (p?.id) detailCache.set(String(p.id), p);
+    });
+    return data;
   }
 
   await new Promise((r) => setTimeout(r, 180));
@@ -53,13 +77,21 @@ export async function fetchProperties(filters = {}) {
     results.sort((a, b) => b.popularityScore - a.popularityScore);
   }
 
+  listCache.set(key, results);
+  results.forEach((p) => {
+    if (p?.id) detailCache.set(String(p.id), p);
+  });
   return results;
 }
 
 export async function fetchPropertyById(id) {
   if (isLiveBackendConfigured()) {
-    return apiRequest(`/properties/${id}`);
+    const data = await apiRequest(`/properties/${id}`);
+    if (data) detailCache.set(String(id), data);
+    return data;
   }
   await new Promise((r) => setTimeout(r, 150));
-  return PROPERTIES.find((p) => p.id === id || p.unit === id || p.slug === id) || null;
+  const found = PROPERTIES.find((p) => p.id === id || p.unit === id || p.slug === id) || null;
+  if (found) detailCache.set(String(id), found);
+  return found;
 }

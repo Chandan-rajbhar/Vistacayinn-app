@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -10,8 +10,12 @@ import {
 } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
 import EmptyState from '../components/common/EmptyState';
-import Loader from '../components/common/Loader';
-import { fetchNotifications, markNotificationRead } from '../services/notificationService';
+import { SkeletonNotificationCard } from '../components/common/Skeleton';
+import {
+  fetchNotifications,
+  getCachedNotifications,
+  markNotificationRead,
+} from '../services/notificationService';
 
 const TYPE_ICONS = {
   booking: CalendarCheck,
@@ -22,15 +26,36 @@ const TYPE_ICONS = {
 
 export default function Notifications() {
   const navigate = useNavigate();
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cached = getCachedNotifications();
+  const [items, setItems] = useState(() => cached || []);
+  const [loading, setLoading] = useState(() => !cached);
+  const [error, setError] = useState('');
+
+  const loadNotifications = useCallback((force = false) => {
+    const existing = !force ? getCachedNotifications() : null;
+    if (existing) {
+      setItems(existing);
+      setLoading(false);
+      setError('');
+      return;
+    }
+    setLoading(true);
+    setError('');
+    fetchNotifications()
+      .then((data) => {
+        setItems(data);
+      })
+      .catch((err) => {
+        setError(err.message || 'Could not load notifications.');
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
 
   useEffect(() => {
-    fetchNotifications().then((data) => {
-      setItems(data);
-      setLoading(false);
-    });
-  }, []);
+    loadNotifications();
+  }, [loadNotifications]);
 
   const handleOpenNotification = async (notification) => {
     if (!notification.read) {
@@ -55,7 +80,7 @@ export default function Notifications() {
   return (
     <MainLayout headerTitle="Notifications" showBack>
       <div className="p-4 space-y-2.5">
-        {!loading && items.length > 0 && (
+        {!loading && !error && items.length > 0 && (
           <div className="flex items-center justify-between text-xs px-0.5 pb-0.5">
             <span className="text-vc-secondary">
               {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
@@ -74,7 +99,20 @@ export default function Notifications() {
         )}
 
         {loading ? (
-          <Loader label="Checking notifications..." />
+          <div className="space-y-2.5">
+            <SkeletonNotificationCard />
+            <SkeletonNotificationCard />
+            <SkeletonNotificationCard />
+            <SkeletonNotificationCard />
+          </div>
+        ) : error ? (
+          <EmptyState
+            icon={Bell}
+            title="Could not load notifications"
+            description={error}
+            actionLabel="Try again"
+            onAction={() => loadNotifications(true)}
+          />
         ) : items.length === 0 ? (
           <EmptyState
             icon={Bell}

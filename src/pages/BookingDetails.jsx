@@ -16,7 +16,8 @@ import {
 } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
 import Button from '../components/common/Button';
-import Loader from '../components/common/Loader';
+import EmptyState from '../components/common/EmptyState';
+import { SkeletonBookingDetails } from '../components/common/Skeleton';
 import { useBooking } from '../hooks/useBooking';
 import { formatDateShort } from '../utils/dateHelpers';
 import { formatCurrency } from '../utils/priceCalculator';
@@ -25,7 +26,13 @@ export default function BookingDetails() {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { bookings, loadingBookings, cancelExistingBooking } = useBooking();
+  const {
+    bookings,
+    loadingBookings,
+    bookingsError,
+    cancelExistingBooking,
+    refreshBookings,
+  } = useBooking();
   const [copiedRef, setCopiedRef] = useState(false);
 
   const booking =
@@ -34,7 +41,22 @@ export default function BookingDetails() {
   if (loadingBookings && !booking) {
     return (
       <MainLayout headerTitle="Booking Details" showBack hideBottomNav>
-        <Loader label="Loading booking details..." />
+        <SkeletonBookingDetails />
+      </MainLayout>
+    );
+  }
+
+  if (bookingsError && !booking) {
+    return (
+      <MainLayout headerTitle="Booking Details" showBack hideBottomNav>
+        <div className="p-4">
+          <EmptyState
+            title="Could not load booking details"
+            description={bookingsError}
+            actionLabel="Try again"
+            onAction={() => refreshBookings({ force: true })}
+          />
+        </div>
       </MainLayout>
     );
   }

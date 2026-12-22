@@ -8,6 +8,7 @@ const DRAFT_KEY = 'vci_booking_draft';
 export function BookingProvider({ children }) {
   const [bookings, setBookings] = useState([]);
   const [loadingBookings, setLoadingBookings] = useState(true);
+  const [bookingsError, setBookingsError] = useState('');
   const [draft, setDraft] = useState(() => {
     try {
       return (
@@ -35,19 +36,25 @@ export function BookingProvider({ children }) {
     }
   });
 
-  const refreshBookings = useCallback(async () => {
-    setLoadingBookings(true);
+  const refreshBookings = useCallback(async ({ force = false } = {}) => {
+    if (force || bookings.length === 0) {
+      setLoadingBookings(true);
+    }
+    setBookingsError('');
     try {
       const data = await fetchBookings();
       setBookings(data);
+    } catch (err) {
+      setBookingsError(err.message || 'Unable to load bookings.');
     } finally {
       setLoadingBookings(false);
     }
-  }, []);
+  }, [bookings.length]);
 
   useEffect(() => {
     refreshBookings();
-  }, [refreshBookings]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const updateDraft = useCallback((patch) => {
     setDraft((prev) => {
@@ -86,6 +93,7 @@ export function BookingProvider({ children }) {
       value={{
         bookings,
         loadingBookings,
+        bookingsError,
         draft,
         updateDraft,
         clearDraft,

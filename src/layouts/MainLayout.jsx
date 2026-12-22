@@ -2,12 +2,14 @@ import React, { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import Header from '../components/common/Header';
 import BottomNavigation from '../components/common/BottomNavigation';
+import { SkeletonHeader } from '../components/common/Skeleton';
 
 export default function MainLayout({
   children,
   headerTitle,
   showBack = false,
   hideBottomNav = false,
+  headerLoading = false,
 }) {
   const scrollRef = useRef(null);
   const { pathname } = useLocation();
@@ -40,7 +42,7 @@ export default function MainLayout({
         />
 
         <div className="relative flex flex-col w-full h-full bg-vc-canvas text-vc-primary overflow-hidden md:rounded-[2.25rem] md:border-[6px] md:border-[#171717] md:shadow-[0_24px_60px_rgba(23,23,23,0.22)]">
-          <Header title={headerTitle} showBack={showBack} />
+          {headerLoading ? <SkeletonHeader /> : <Header title={headerTitle} showBack={showBack} />}
 
           <main
             ref={scrollRef}

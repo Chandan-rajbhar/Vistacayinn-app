@@ -4,7 +4,7 @@ import { CalendarCheck, Phone, XCircle } from 'lucide-react';
 import MainLayout from '../layouts/MainLayout';
 import EmptyState from '../components/common/EmptyState';
 import Button from '../components/common/Button';
-import Loader from '../components/common/Loader';
+import { SkeletonBookingCard } from '../components/common/Skeleton';
 import { useBooking } from '../hooks/useBooking';
 import { formatDateShort } from '../utils/dateHelpers';
 import { formatCurrency } from '../utils/priceCalculator';
@@ -17,7 +17,13 @@ const TABS = [
 
 export default function MyBookings() {
   const navigate = useNavigate();
-  const { bookings, loadingBookings, cancelExistingBooking } = useBooking();
+  const {
+    bookings,
+    loadingBookings,
+    bookingsError,
+    cancelExistingBooking,
+    refreshBookings,
+  } = useBooking();
   const [activeTab, setActiveTab] = useState('upcoming');
 
   const filtered = bookings.filter((b) => (b.status || 'upcoming') === activeTab);
@@ -43,7 +49,18 @@ export default function MyBookings() {
         </div>
 
         {loadingBookings ? (
-          <Loader label="Loading your bookings..." />
+          <div className="space-y-3.5">
+            <SkeletonBookingCard />
+            <SkeletonBookingCard />
+          </div>
+        ) : bookingsError ? (
+          <EmptyState
+            icon={CalendarCheck}
+            title="Could not load bookings"
+            description={bookingsError}
+            actionLabel="Try again"
+            onAction={() => refreshBookings({ force: true })}
+          />
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={CalendarCheck}

@@ -45,9 +45,17 @@ const STATIC_NOTIFICATIONS = [
   },
 ];
 
+let notificationsCache = null;
+
+export function getCachedNotifications() {
+  return notificationsCache;
+}
+
 export async function fetchNotifications() {
   if (isLiveBackendConfigured()) {
-    return apiRequest('/notifications');
+    const data = await apiRequest('/notifications');
+    notificationsCache = data;
+    return data;
   }
   let readIds = [];
   try {
@@ -55,13 +63,20 @@ export async function fetchNotifications() {
   } catch {
     readIds = [];
   }
-  return STATIC_NOTIFICATIONS.map((n) => ({
+  const result = STATIC_NOTIFICATIONS.map((n) => ({
     ...n,
     read: n.read || readIds.includes(n.id),
   }));
+  notificationsCache = result;
+  return result;
 }
 
 export async function markNotificationRead(id) {
+  if (notificationsCache) {
+    notificationsCache = notificationsCache.map((n) =>
+      n.id === id ? { ...n, read: true } : n
+    );
+  }
   if (isLiveBackendConfigured()) {
     return apiRequest(`/notifications/${id}/read`, { method: 'PATCH' });
   }

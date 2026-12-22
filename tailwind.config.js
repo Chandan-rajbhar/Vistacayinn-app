@@ -1,3 +1,5 @@
+import daisyui from 'daisyui';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
@@ -32,5 +34,22 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [daisyui],
+  daisyui: {
+    themes: [
+      {
+        vistacay: {
+          primary: '#e97200',
+          secondary: '#636363',
+          accent: '#e97200',
+          neutral: '#202020',
+          'base-100': '#ffffff',
+          'base-200': '#f7f7f7',
+          'base-300': '#ebebeb',
+        },
+      },
+    ],
+    base: false,
+    logs: false,
+  },
 };
