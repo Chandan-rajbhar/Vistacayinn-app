@@ -8,8 +8,8 @@ export default function GuestForm({ guestDetails, errors, onChange }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-black/5 p-4 space-y-3.5 shadow-card">
-      <h3 className="text-sm font-semibold text-vc-primary">Primary Guest Details</h3>
+    <div className="bg-white rounded-2xl border border-black/5 p-3.5 space-y-2.5 shadow-card">
+      <h3 className="text-[13px] font-semibold text-vc-primary">Primary Guest Details</h3>
       <Input
         label="Full Name"
         icon={User}
@@ -37,15 +37,15 @@ export default function GuestForm({ guestDetails, errors, onChange }) {
         error={errors.phone}
       />
       <div>
-        <label className="block text-xs font-medium text-vc-secondary mb-1.5">
+        <label className="block text-xs font-medium text-vc-secondary mb-1">
           Special Requests (optional)
         </label>
         <textarea
-          rows={3}
+          rows={2}
           placeholder="Early check-in request, crib, ground floor preference..."
           value={guestDetails.specialRequests || ''}
           onChange={(e) => update('specialRequests', e.target.value)}
-          className="w-full rounded-xl bg-vc-canvas border border-black/10 p-3 text-sm text-vc-primary placeholder:text-vc-muted focus:outline-none focus:border-vc-primary focus:bg-white"
+          className="w-full rounded-xl bg-vc-canvas border border-black/10 px-3 py-2 text-sm text-vc-primary placeholder:text-vc-muted focus:outline-none focus:border-vc-primary focus:bg-white transition-colors"
         />
       </div>
     </div>

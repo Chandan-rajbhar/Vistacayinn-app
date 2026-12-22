@@ -24,29 +24,31 @@ export default function BookingConfirmation() {
 
   return (
     <MainLayout headerTitle="Booking Confirmation" hideBottomNav>
-      <div className="p-3.5 space-y-3">
-        <div className="bg-white rounded-2xl border border-black/5 p-4 text-center space-y-2 shadow-card">
-          <div className="w-12 h-12 rounded-full bg-vc-success/10 text-vc-success flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-7 h-7" />
+      <div className="p-2.5 pt-2 space-y-2">
+        <div className="bg-white rounded-2xl border border-black/5 p-3 text-center space-y-1.5 shadow-card">
+          <div className="w-10 h-10 rounded-full bg-vc-success/10 text-vc-success flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-semibold text-vc-primary">
+          <h2 className="text-base font-semibold text-vc-primary">
             {booking.isDemoBooking ? 'Reservation Preview Saved' : 'Booking Confirmed'}
           </h2>
-          <p className="text-xs text-vc-secondary">
+          <p className="text-[11px] text-vc-secondary">
             Reference:{' '}
             <span className="font-semibold text-vc-primary">{booking.reference}</span>
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-black/5 p-3.5 space-y-2.5 shadow-card text-xs">
-          <div className="flex gap-2.5 items-center pb-2.5 border-b border-black/5">
+        <div className="bg-white rounded-2xl border border-black/5 p-3 space-y-2 shadow-card text-[11px]">
+          <div className="flex gap-2.5 items-center pb-2 border-b border-black/5">
             <img
               src={booking.propertyImage}
               alt={booking.propertyUnit}
-              className="w-14 h-14 rounded-xl object-cover shrink-0"
+              className="w-12 h-12 rounded-xl object-cover shrink-0"
             />
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold text-vc-orange">Unit {booking.propertyUnit}</p>
+              <p className="text-[10px] font-semibold text-vc-orange uppercase tracking-wide">
+                Unit {booking.propertyUnit}
+              </p>
               <p className="text-xs font-semibold text-vc-primary truncate">{booking.propertyTitle}</p>
             </div>
           </div>
@@ -63,25 +65,31 @@ export default function BookingConfirmation() {
             <span className="text-vc-secondary">Guests</span>
             <span className="font-medium text-vc-primary">{booking.guests} guests</span>
           </div>
-          <div className="pt-2 border-t border-black/5 flex justify-between text-sm font-semibold text-vc-primary">
+          <div className="pt-1.5 border-t border-black/5 flex justify-between text-xs font-semibold text-vc-primary">
             <span>Total</span>
-            <span>{formatCurrency(booking.pricing?.total)}</span>
+            <span className="tabular-nums">{formatCurrency(booking.pricing?.total)}</span>
           </div>
         </div>
 
-        <div className="space-y-2 pt-1">
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            variant="secondary"
+            fullWidth
+            size="sm"
+            className="h-9 px-2.5"
+            onClick={() => navigate('/home')}
+          >
+            <Home className="w-3.5 h-3.5 shrink-0" />
+            <span>Back to Home</span>
+          </Button>
           <Button
             fullWidth
-            size="lg"
+            size="sm"
+            className="h-9 px-2.5 shadow-[0_4px_12px_rgba(233,114,0,0.28)]"
             onClick={() => navigate('/bookings')}
-            className="rounded-2xl shadow-[0_6px_16px_rgba(233,114,0,0.32)]"
           >
-            <CalendarCheck className="w-4 h-4" />
-            View My Bookings
-          </Button>
-          <Button variant="secondary" fullWidth onClick={() => navigate('/home')} className="rounded-2xl">
-            <Home className="w-4 h-4" />
-            Back to Home
+            <CalendarCheck className="w-3.5 h-3.5 shrink-0" />
+            <span>View My Bookings</span>
           </Button>
         </div>
       </div>

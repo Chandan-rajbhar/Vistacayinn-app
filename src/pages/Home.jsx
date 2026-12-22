@@ -41,17 +41,17 @@ export default function Home() {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-[auto_1fr] gap-2">
             <a
               href={BRAND.phoneHref}
-              className="flex items-center gap-2 bg-vc-canvas hover:bg-vc-subtle active:scale-[0.99] transition rounded-xl px-3 py-2.5 border border-black/5 min-w-0"
+              className="flex items-center gap-2 bg-vc-canvas hover:bg-vc-subtle active:scale-[0.99] transition rounded-xl px-2.5 py-2.5 border border-black/5 min-w-0"
             >
               <span className="w-7 h-7 rounded-lg bg-vc-orange/10 text-vc-orange flex items-center justify-center shrink-0">
                 <Phone className="w-3.5 h-3.5" />
               </span>
               <div className="min-w-0">
                 <p className="text-[10px] text-vc-tertiary leading-none">Call Us</p>
-                <p className="text-[11px] font-medium text-vc-primary truncate mt-0.5">
+                <p className="text-[11px] font-medium text-vc-primary whitespace-nowrap mt-0.5">
                   (407) 312-8194
                 </p>
               </div>
@@ -59,14 +59,14 @@ export default function Home() {
 
             <a
               href={BRAND.emailHref}
-              className="flex items-center gap-2 bg-vc-canvas hover:bg-vc-subtle active:scale-[0.99] transition rounded-xl px-3 py-2.5 border border-black/5 min-w-0"
+              className="flex items-center gap-2 bg-vc-canvas hover:bg-vc-subtle active:scale-[0.99] transition rounded-xl px-2.5 py-2.5 border border-black/5 min-w-0"
             >
               <span className="w-7 h-7 rounded-lg bg-vc-orange/10 text-vc-orange flex items-center justify-center shrink-0">
                 <Mail className="w-3.5 h-3.5" />
               </span>
               <div className="min-w-0">
                 <p className="text-[10px] text-vc-tertiary leading-none">Email</p>
-                <p className="text-[11px] font-medium text-vc-primary truncate mt-0.5">
+                <p className="text-[11px] font-medium text-vc-primary break-all mt-0.5">
                   info@vistacayinn.com
                 </p>
               </div>

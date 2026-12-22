@@ -35,10 +35,10 @@ export default function AvailabilityCalendar({
   };
 
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2.5">
+    <div className="space-y-2.5">
+      <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="block text-[11px] font-medium text-vc-secondary mb-1">
+          <label className="block text-[10px] font-medium text-vc-secondary mb-1">
             Check-in
           </label>
           <DatePicker
@@ -46,11 +46,11 @@ export default function AvailabilityCalendar({
             onChange={(val) => onChangeDates(val, checkOut)}
             ariaLabel="Check-in date"
             align="left"
-            triggerClassName="py-2.5"
+            triggerClassName="py-2 text-xs"
           />
         </div>
         <div>
-          <label className="block text-[11px] font-medium text-vc-secondary mb-1">
+          <label className="block text-[10px] font-medium text-vc-secondary mb-1">
             Check-out
           </label>
           <DatePicker
@@ -59,16 +59,16 @@ export default function AvailabilityCalendar({
             onChange={(val) => onChangeDates(checkIn, val)}
             ariaLabel="Check-out date"
             align="right"
-            triggerClassName="py-2.5"
+            triggerClassName="py-2 text-xs"
           />
         </div>
       </div>
 
       <div>
-        <p className="text-[11px] font-medium text-vc-secondary mb-2">
+        <p className="text-[10px] font-medium text-vc-secondary mb-1.5">
           January 2027 Quick Availability (tap to select)
         </p>
-        <div className="grid grid-cols-7 gap-1.5">
+        <div className="grid grid-cols-7 gap-1">
           {days.map((d) => {
             const isSelected = d.iso === checkIn || d.iso === checkOut;
             const inRange = checkIn && checkOut && d.iso > checkIn && d.iso < checkOut;
@@ -77,15 +77,15 @@ export default function AvailabilityCalendar({
                 key={d.iso}
                 type="button"
                 onClick={() => handleDayClick(d)}
-                className={`py-1.5 rounded-lg text-center border transition-colors ${isSelected
-                  ? 'bg-vc-orange text-white border-vc-orange font-semibold'
+                className={`py-1 rounded-lg text-center border transition-colors ${isSelected
+                  ? 'bg-vc-orange text-white border-vc-orange font-semibold shadow-xs'
                   : inRange
                     ? 'bg-vc-orange/15 text-vc-primary border-vc-orange/30'
                     : 'bg-white text-vc-primary border-black/10 hover:border-vc-orange'
                   }`}
               >
-                <span className="block text-[9px] uppercase opacity-75">{d.label}</span>
-                <span className="block text-xs">{d.dayNum}</span>
+                <span className="block text-[8px] leading-tight uppercase opacity-75">{d.label}</span>
+                <span className="block text-[11px] font-medium leading-tight">{d.dayNum}</span>
               </button>
             );
           })}
