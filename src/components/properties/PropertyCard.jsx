@@ -1,17 +1,23 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart, BedDouble, Bath, Users, MapPin } from 'lucide-react';
+import { Heart, BedDouble, Bath, Users, MapPin, Images } from 'lucide-react';
 import { FavoritesContext } from '../../context/FavoritesContext';
 import { formatCurrency } from '../../utils/priceCalculator';
 import { formatDateShort } from '../../utils/dateHelpers';
 import Button from '../common/Button';
+import ImageGalleryModal from './ImageGalleryModal';
 
 export default function PropertyCard({ property, compact = false, layout = 'grid' }) {
   const navigate = useNavigate();
   const { isFavorite, toggleFavorite } = useContext(FavoritesContext);
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const fav = isFavorite(property.id);
 
   const openDetails = () => navigate(`/property/${property.id}`);
+  const openGallery = (e) => {
+    e.stopPropagation();
+    setGalleryOpen(true);
+  };
 
   if (layout === 'list') {
     return (
@@ -36,6 +42,16 @@ export default function PropertyCard({ property, compact = false, layout = 'grid
               className={`w-3 h-3 ${fav ? 'fill-vc-orange text-vc-orange' : 'text-vc-primary'}`}
             />
           </button>
+          {property.images?.length > 0 && (
+            <button
+              type="button"
+              onClick={openGallery}
+              aria-label="View property photos"
+              className="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center shadow-sm"
+            >
+              <Images className="w-3 h-3" />
+            </button>
+          )}
         </div>
 
         <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
@@ -70,6 +86,13 @@ export default function PropertyCard({ property, compact = false, layout = 'grid
             </Button>
           </div>
         </div>
+
+        <ImageGalleryModal
+          isOpen={galleryOpen}
+          onClose={() => setGalleryOpen(false)}
+          images={property.images}
+          title={`Unit ${property.unit} — ${property.title}`}
+        />
       </div>
     );
   }
@@ -100,6 +123,17 @@ export default function PropertyCard({ property, compact = false, layout = 'grid
             className={`w-3.5 h-3.5 ${fav ? 'fill-vc-orange text-vc-orange' : 'text-vc-primary'}`}
           />
         </button>
+        {property.images?.length > 0 && (
+          <button
+            type="button"
+            onClick={openGallery}
+            aria-label="View property photos"
+            className="absolute bottom-2.5 right-2.5 px-2 py-1 rounded-full bg-black/60 hover:bg-black/80 text-white text-[10px] font-medium backdrop-blur-sm flex items-center gap-1 shadow-sm active:scale-95 transition"
+          >
+            <Images className="w-3 h-3" />
+            <span>{property.images.length}</span>
+          </button>
+        )}
       </div>
 
       <div className="p-3 flex-1 flex flex-col justify-between gap-2">
@@ -151,6 +185,13 @@ export default function PropertyCard({ property, compact = false, layout = 'grid
           </Button>
         </div>
       </div>
+
+      <ImageGalleryModal
+        isOpen={galleryOpen}
+        onClose={() => setGalleryOpen(false)}
+        images={property.images}
+        title={`Unit ${property.unit} — ${property.title}`}
+      />
     </div>
   );
 }

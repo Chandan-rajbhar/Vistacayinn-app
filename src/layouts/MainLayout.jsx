@@ -52,6 +52,7 @@ export default function MainLayout({
           </main>
 
           {!hideBottomNav && <BottomNavigation />}
+          <div id="app-modal-root" />
         </div>
       </div>
     </div>
