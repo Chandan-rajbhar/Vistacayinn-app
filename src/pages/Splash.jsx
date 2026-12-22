@@ -49,13 +49,6 @@ export default function Splash({ onComplete }) {
 
         <div className="relative z-10 flex flex-col items-center gap-3 pb-safe">
           <div className="h-7 w-7 animate-spin rounded-full border-2 border-white/30 border-t-vc-orange" />
-          <button
-            type="button"
-            onClick={finishSplash}
-            className="text-xs text-white/80 hover:text-white underline underline-offset-4"
-          >
-            Continue to app
-          </button>
         </div>
       </div>
     </AuthLayout>
